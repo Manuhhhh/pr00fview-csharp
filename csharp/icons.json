@@ -15,31 +15,11 @@
       "background": "#68217a",
       "color": "#ffffff"
     },
-    "csproj": {
-      "label": "NET",
-      "background": "#512bd4",
-      "color": "#ffffff"
-    },
-    "sln": {
-      "label": "SLN",
-      "background": "#512bd4",
-      "color": "#ffffff"
-    },
-    "slnx": {
-      "label": "SLN",
-      "background": "#512bd4",
-      "color": "#ffffff"
-    },
-    "props": {
-      "label": "PRP",
-      "background": "#6b7280",
-      "color": "#ffffff"
-    },
-    "targets": {
-      "label": "TGT",
-      "background": "#6b7280",
-      "color": "#ffffff"
-    },
+    "csproj": "project.svg",
+    "sln": "solution.svg",
+    "slnx": "solution.svg",
+    "props": "properties.svg",
+    "targets": "targets.svg",
     "razor": {
       "label": "@",
       "background": "#512bd4",
