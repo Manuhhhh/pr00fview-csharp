@@ -1,0 +1,10 @@
+{
+  "manifest": 1,
+  "protocol": 1,
+  "id": "csharp-lsp",
+  "name": "csharp-ls",
+  "category": "lsp",
+  "language": "csharp",
+  "detect": { "file_suffixes": [".cs"] },
+  "command": ["server.mjs"]
+}

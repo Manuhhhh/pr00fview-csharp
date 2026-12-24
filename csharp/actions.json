@@ -1,0 +1,12 @@
+{
+  "actions": [
+    {"kind": "run", "label": "Run", "command": "dotnet run", "suffixes": [".cs", ".csproj", ".razor", ".cshtml"]},
+    {"kind": "run", "label": "Watch", "command": "dotnet watch", "suffixes": [".cs", ".csproj", ".razor", ".cshtml"]},
+    {"kind": "run", "label": "This file alone", "command": "dotnet run --file {file}", "suffixes": [".cs"], "contains": "#:"},
+    {"kind": "check", "label": "Build", "command": "dotnet build", "suffixes": [".cs", ".csproj", ".sln", ".slnx", ".razor", ".cshtml"]},
+    {"kind": "test", "label": "All tests", "command": "dotnet test", "suffixes": [".cs", ".csproj", ".sln", ".slnx"]},
+    {"kind": "test", "label": "Watch", "command": "dotnet watch test", "suffixes": [".cs", ".csproj", ".sln", ".slnx"]},
+    {"kind": "lint", "label": "Check format", "command": "dotnet format --verify-no-changes", "suffixes": [".cs", ".csproj", ".sln", ".slnx"]},
+    {"kind": "lint", "label": "Fix format", "command": "dotnet format", "suffixes": [".cs", ".csproj", ".sln", ".slnx"]}
+  ]
+}

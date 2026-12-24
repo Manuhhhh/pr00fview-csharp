@@ -1,0 +1,64 @@
+{
+  "logo": {
+    "label": "C#",
+    "background": "#68217a",
+    "color": "#ffffff"
+  },
+  "icons": {
+    "cs": {
+      "label": "C#",
+      "background": "#68217a",
+      "color": "#ffffff"
+    },
+    "csx": {
+      "label": "C#",
+      "background": "#68217a",
+      "color": "#ffffff"
+    },
+    "csproj": {
+      "label": "NET",
+      "background": "#512bd4",
+      "color": "#ffffff"
+    },
+    "sln": {
+      "label": "SLN",
+      "background": "#512bd4",
+      "color": "#ffffff"
+    },
+    "slnx": {
+      "label": "SLN",
+      "background": "#512bd4",
+      "color": "#ffffff"
+    },
+    "props": {
+      "label": "PRP",
+      "background": "#6b7280",
+      "color": "#ffffff"
+    },
+    "targets": {
+      "label": "TGT",
+      "background": "#6b7280",
+      "color": "#ffffff"
+    },
+    "razor": {
+      "label": "@",
+      "background": "#512bd4",
+      "color": "#ffffff"
+    },
+    "cshtml": {
+      "label": "@",
+      "background": "#512bd4",
+      "color": "#ffffff"
+    },
+    "xaml": {
+      "label": "XA",
+      "background": "#0c7bb3",
+      "color": "#ffffff"
+    },
+    "axaml": {
+      "label": "XA",
+      "background": "#0c7bb3",
+      "color": "#ffffff"
+    }
+  }
+}

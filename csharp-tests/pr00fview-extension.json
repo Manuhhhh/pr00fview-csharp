@@ -1,0 +1,10 @@
+{
+  "manifest": 1,
+  "protocol": 1,
+  "id": "csharp-tests",
+  "name": "C# tests",
+  "category": "tests",
+  "runs": true,
+  "detect": { "file_suffixes": [".cs"] },
+  "command": ["provider.mjs"]
+}

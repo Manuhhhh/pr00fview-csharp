@@ -1,0 +1,16 @@
+%YAML 1.2
+---
+name: MSBuild and XAML
+file_extensions:
+  - csproj
+  - props
+  - targets
+  - slnx
+  - nuspec
+  - resx
+  - xaml
+  - axaml
+scope: text.xml.msbuild
+contexts:
+  main:
+    - include: scope:text.xml

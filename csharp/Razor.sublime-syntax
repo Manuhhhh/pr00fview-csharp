@@ -1,0 +1,50 @@
+%YAML 1.2
+---
+name: Razor
+file_extensions:
+  - razor
+  - cshtml
+scope: text.html.razor
+contexts:
+  main:
+    - match: '@\*'
+      scope: punctuation.definition.comment.begin.razor
+      push:
+        - meta_scope: comment.block.razor
+        - match: '\*@'
+          scope: punctuation.definition.comment.end.razor
+          pop: true
+    - match: '@@'
+      scope: constant.character.escape.razor
+    - match: '^\s*(@(?:page|model|using|inject|inherits|implements|namespace|layout|attribute|typeparam|rendermode|addTagHelper|section))\b'
+      captures:
+        1: keyword.control.import.razor
+    - match: '@(?:code|functions)\b'
+      scope: keyword.control.razor
+      push: before_block
+    - match: '@(?=\{)'
+      scope: keyword.control.razor
+      push: before_block
+    - match: '@(?:if|else|for|foreach|while|switch|do|try|lock)\b'
+      scope: keyword.control.razor
+    - match: '@(?=\()'
+      scope: keyword.control.razor
+      push:
+        - match: '\('
+          set:
+            - match: '\)'
+              pop: true
+            - include: scope:source.cs#code
+        - match: ''
+          pop: true
+    - match: '@[A-Za-z_][\w.]*'
+      scope: variable.other.razor
+    - include: scope:text.html.basic
+  before_block:
+    - match: '\{'
+      set:
+        - match: '\}'
+          pop: true
+        - include: scope:source.cs#code
+    - match: '(?=\S)'
+      pop: true

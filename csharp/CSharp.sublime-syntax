@@ -1,0 +1,201 @@
+%YAML 1.2
+---
+# C# up to version 14, for Pr00fview. Written for this repository.
+name: C#
+file_extensions:
+  - cs
+  - csx
+scope: source.cs
+variables:
+  name: '@?[\p{L}_][\p{L}\p{N}_]*'
+contexts:
+  main:
+    - include: code
+
+  code:
+    - include: comments
+    - include: preprocessor
+    - include: strings
+    - include: numbers
+    - include: attributes
+    # `{}` are matched in pairs so that whoever includes this ends at its own brace.
+    - match: '\{'
+      scope: punctuation.section.block.begin.cs
+      push:
+        - match: '\}'
+          scope: punctuation.section.block.end.cs
+          pop: true
+        - include: code
+    - match: '\('
+      scope: punctuation.section.group.begin.cs
+      push:
+        - match: '\)'
+          scope: punctuation.section.group.end.cs
+          pop: true
+        - include: code
+    - match: '\b(namespace)\s+({{name}}(?:\s*\.\s*{{name}})*)'
+      captures:
+        1: keyword.other.namespace.cs
+        2: entity.name.namespace.cs
+    - match: '\b(record)\s+(class|struct)\s+({{name}})'
+      captures:
+        1: storage.type.cs
+        2: storage.type.cs
+        3: entity.name.class.cs
+    - match: '\b(class|struct|interface|enum|record)\s+(?!is\b|and\b|or\b|not\b)({{name}})'
+      captures:
+        1: storage.type.cs
+        2: entity.name.class.cs
+    - match: '\b(new)\s+({{name}}(?:\.{{name}})*)'
+      captures:
+        1: keyword.operator.new.cs
+        2: support.class.cs
+    - match: '(?<!\.)\b(if|else|switch|case|default|for|foreach|while|do|break|continue|return|goto|yield|throw|try|catch|finally|when|await|lock|checked|unchecked|fixed)\b'
+      scope: keyword.control.cs
+    - match: '(?<!\.)\b(is|as|in|new|typeof|sizeof|nameof|stackalloc|with|and|or|not)\b(?!\s*[=;,)])'
+      scope: keyword.operator.word.cs
+    - match: '(?<!\.)\b(public|private|protected|internal|static|readonly|sealed|abstract|virtual|override|async|partial|const|extern|unsafe|volatile|ref|out|params|required|file|scoped|implicit|explicit|global)\b(?!\s*[=;,)])'
+      scope: storage.modifier.cs
+    - match: '(?<!\.)\b(bool|byte|sbyte|char|decimal|double|float|int|uint|nint|nuint|long|ulong|short|ushort|object|string|dynamic|void|var|delegate|event|operator|class|struct|enum|interface|record|unmanaged|notnull)\b(?!\s*[=;,)])'
+      scope: storage.type.cs
+    - match: '(?<!\.)\b(bool|byte|sbyte|char|decimal|double|float|int|uint|nint|nuint|long|ulong|short|ushort|object|string|void|class|struct)\b'
+      scope: storage.type.cs
+    - match: '(?<!\.)\b(using|where|get|set|init|add|remove|from|select|let|join|on|equals|into|orderby|ascending|descending|group|by|alias|extension|allows)\b(?=\s+[\p{L}_@(]|\s*[;{]|\s*=>)'
+      scope: keyword.other.cs
+    - match: '(?<!\.)\b(this|base)\b'
+      scope: variable.language.cs
+    - match: '(?<!\.)\b(true|false|null)\b'
+      scope: constant.language.cs
+    - match: '{{name}}(?=\s*(?:<[\p{L}\p{N}_\s,.?<>\[\]]*>)?\s*\()'
+      scope: entity.name.function.cs
+    - match: '\b[A-Z][A-Z0-9_]+\b'
+      scope: constant.other.cs
+    - match: '(?<!\.)\b\p{Lu}[\p{L}\p{N}_]*\b'
+      scope: support.class.cs
+    - match: '{{name}}'
+      scope: variable.other.cs
+    - match: '=>|\?\?=?|\?\.|&&|\|\||\+\+|--|<<=?|>>=?|[-+*/%&|^!=<>]=?|~|\.\.|\?'
+      scope: keyword.operator.cs
+
+  comments:
+    - match: '///'
+      scope: punctuation.definition.comment.cs
+      push:
+        - meta_scope: comment.block.documentation.cs
+        - match: '</?[\w.:-]+[^>\n]*>'
+          scope: entity.name.tag.cs
+        - match: '$'
+          pop: true
+    - match: '//'
+      scope: punctuation.definition.comment.cs
+      push:
+        - meta_scope: comment.line.double-slash.cs
+        - match: '$'
+          pop: true
+    - match: '/\*'
+      scope: punctuation.definition.comment.begin.cs
+      push:
+        - meta_scope: comment.block.cs
+        - match: '\*/'
+          scope: punctuation.definition.comment.end.cs
+          pop: true
+
+  preprocessor:
+    - match: '^\s*#(?:!|:|if|elif|else|endif|define|undef|region|endregion|pragma|nullable|line|error|warning)?.*$'
+      scope: meta.preprocessor.cs keyword.other.preprocessor.cs
+
+  # Where an attribute can start: after a line, a brace, another attribute or a parameter list.
+  attributes:
+    - match: '(?:^\s*|(?<=[{(,\]])\s*)(\[)(?=\s*(?:(?:assembly|module|return|field|property|method|param|type|event)\s*:\s*)?[A-Z][\w.]*\s*[\](,])'
+      captures:
+        1: punctuation.definition.annotation.begin.cs
+      push:
+        - match: '\]'
+          scope: punctuation.definition.annotation.end.cs
+          pop: true
+        - match: '\b(?:assembly|module|return|field|property|method|param|type|event)(?=\s*:)'
+          scope: storage.modifier.cs
+        - match: '[A-Z][\w.]*(?=\s*[\](,])'
+          scope: variable.annotation.cs
+        - include: code
+
+  numbers:
+    - match: '\b0[xX][0-9A-Fa-f_]+[uUlL]*\b|\b0[bB][01_]+[uUlL]*\b'
+      scope: constant.numeric.cs
+    - match: '(?:\b[0-9][0-9_]*(?:\.[0-9][0-9_]*)?|(?<![\w.])\.[0-9][0-9_]*)(?:[eE][-+]?[0-9_]+)?[uUlLfFdDmM]*\b'
+      scope: constant.numeric.cs
+
+  escapes:
+    - match: '\\(?:u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8}|x[0-9A-Fa-f]{1,4}|.)'
+      scope: constant.character.escape.cs
+
+  hole:
+    - match: '\{'
+      scope: punctuation.section.interpolation.begin.cs
+      push:
+        - clear_scopes: 1
+        - match: '\}'
+          scope: punctuation.section.interpolation.end.cs
+          pop: true
+        - match: ':[^}"]*(?=\})'
+          scope: constant.other.placeholder.cs
+        - include: code
+
+  strings:
+    # Raw strings: the closing quotes are as many as the opening ones.
+    - match: '(\$+)("{3,})'
+      captures:
+        1: storage.type.string.cs
+        2: punctuation.definition.string.begin.cs
+      push:
+        - meta_scope: string.quoted.triple.cs
+        - match: '\2(?!")'
+          scope: punctuation.definition.string.end.cs
+          pop: true
+    - match: '("{3,})'
+      scope: punctuation.definition.string.begin.cs
+      push:
+        - meta_scope: string.quoted.triple.cs
+        - match: '\1(?!")'
+          scope: punctuation.definition.string.end.cs
+          pop: true
+    - match: '(?:\$@|@\$)"'
+      scope: punctuation.definition.string.begin.cs
+      push:
+        - meta_scope: string.quoted.double.cs
+        - match: '""|\{\{|\}\}'
+          scope: constant.character.escape.cs
+        - match: '"'
+          scope: punctuation.definition.string.end.cs
+          pop: true
+        - include: hole
+    - match: '@"'
+      scope: punctuation.definition.string.begin.cs
+      push:
+        - meta_scope: string.quoted.double.cs
+        - match: '""'
+          scope: constant.character.escape.cs
+        - match: '"(?:u8)?'
+          scope: punctuation.definition.string.end.cs
+          pop: true
+    - match: '\$"'
+      scope: punctuation.definition.string.begin.cs
+      push:
+        - meta_scope: string.quoted.double.cs
+        - match: '\{\{|\}\}'
+          scope: constant.character.escape.cs
+        - match: '"|$'
+          scope: punctuation.definition.string.end.cs
+          pop: true
+        - include: escapes
+        - include: hole
+    - match: '"'
+      scope: punctuation.definition.string.begin.cs
+      push:
+        - meta_scope: string.quoted.double.cs
+        - match: '"(?:u8)?|$'
+          scope: punctuation.definition.string.end.cs
+          pop: true
+        - include: escapes
+    - match: '''(?:\\(?:u[0-9A-Fa-f]{4}|x[0-9A-Fa-f]{1,4}|.)|[^''\\])'''
+      scope: constant.character.cs string.quoted.single.cs

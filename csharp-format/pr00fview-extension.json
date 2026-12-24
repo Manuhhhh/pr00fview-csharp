@@ -1,0 +1,9 @@
+{
+  "manifest": 1,
+  "protocol": 1,
+  "id": "csharp-format",
+  "name": "dotnet format",
+  "category": "linter",
+  "detect": { "file_suffixes": [".cs"] },
+  "command": ["linter.mjs"]
+}
