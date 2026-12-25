@@ -4,7 +4,7 @@
 import { spawn, spawnSync } from 'node:child_process'
 import { join } from 'node:path'
 import { createInterface } from 'node:readline'
-import { packagesOf, projects } from './projects.mjs'
+import { about, packagesOf, projects, projectsOf } from './projects.mjs'
 
 const KEPT = 100_000
 const windows = process.platform === 'win32'
@@ -44,89 +44,104 @@ function status() {
 
 function side() {
   const title = '.NET'
-  const refresh = { id: 'refresh', label: tr('Buscar proyectos', 'Find projects'), icon: 'refresh' }
   if (state.all.length === 0) {
     const text = tr('No hay soluciones ni proyectos de C# acá.', 'No C# solutions or projects here.')
-    return render('side', {
-      title,
-      actions: [refresh],
-      blocks: [{ kind: 'center', blocks: [{ kind: 'text', text, tone: 'muted' }] }],
-    })
+    return render('side', { title, blocks: [{ kind: 'center', blocks: [{ kind: 'text', text, tone: 'muted' }] }] })
   }
   const idle = !running()
-  const button = (id, label, more = {}) => ({ kind: 'button', id, label, enabled: idle, ...more })
+  const inside = projectsOf(state.workspace, state.chosen).map((path) => about(state.workspace, path))
+  const classic = inside.some((one) => one.classic)
+  const able = idle && !classic
+  const button = (id, label, more = {}) => ({ kind: 'button', id, label, enabled: able, ...more })
+  const row = (layout, blocks) => ({ kind: 'row', layout, blocks })
+  // What runs takes the place of what would start: only one thing goes at a time.
+  const starts = isProject() && inside[0].runs
+  const first = idle
+    ? button('run', tr('Ejecutar', 'Run'), { icon: 'play', primary: true })
+    : { kind: 'button', id: 'stop', label: tr('Detener', 'Stop'), icon: 'close', primary: true }
   const blocks = [
     {
       kind: 'select',
       id: 'project',
-      label: tr('Solución o proyecto', 'Solution or project'),
+      label: '',
       options: state.all.map((path) => ({ value: path, label: path })),
       value: state.chosen,
     },
-    {
-      kind: 'row',
-      blocks: [
-        button('build', tr('Compilar', 'Build'), { primary: true }),
-        button('run', tr('Ejecutar', 'Run'), { enabled: idle && isProject() }),
-        button('test', tr('Probar', 'Test')),
-      ],
-    },
-    {
-      kind: 'row',
-      blocks: [button('restore', tr('Restaurar', 'Restore')), button('clean', tr('Limpiar', 'Clean'))],
-    },
-    ...status(),
+    row('fill', [
+      ...(starts || !idle ? [first] : []),
+      button('build', tr('Compilar', 'Build'), { primary: idle && !starts }),
+      button('test', tr('Probar', 'Test')),
+    ]),
+    row('quiet', [button('restore', tr('Restaurar', 'Restore')), button('clean', tr('Limpiar', 'Clean'))]),
   ]
-  if (state.job) {
-    const row = [{ kind: 'button', id: 'output', label: tr('Ver salida', 'Show output') }]
-    if (!idle) row.push({ kind: 'button', id: 'stop', label: tr('Detener', 'Stop') })
-    blocks.push({ kind: 'row', blocks: row })
+  if (classic) {
+    const text = tr(
+      'Tiene proyectos de .NET Framework en su formato viejo. Usá el panel de la extensión .NET solution (pr00fview-dotnet).',
+      'It has projects of .NET Framework in their old format. Use the panel of the extension .NET solution (pr00fview-dotnet).',
+    )
+    blocks.push({ kind: 'text', text, tone: 'muted' })
   }
-  if (isProject()) blocks.push(...packageBlocks(idle))
-  render('side', { title, actions: [refresh], blocks })
+  if (state.job) {
+    blocks.push(row('quiet', [...status(), { kind: 'button', id: 'output', label: tr('Salida', 'Output') }]))
+  }
+  if (isProject()) blocks.push(...(classic ? [] : packageBlocks(idle)))
+  else if (inside.length) {
+    blocks.push(
+      { kind: 'heading', text: tr('Proyectos', 'Projects') },
+      { kind: 'list', id: 'projects', items: inside.map((one) => projectItem(one, idle)) },
+    )
+  }
+  render('side', { title, blocks })
+}
+
+/** A project of the chosen solution, with what can be done with it alone. */
+function projectItem({ path, name, missing, classic, web, runs, tests }, idle) {
+  const act = (kind, label, icon) => ({ id: `${kind}:${path}`, label, icon, enabled: idle })
+  return {
+    id: path,
+    label: name,
+    detail: missing ? tr('no se encontró', 'not found') : classic ? '.NET Framework' : '',
+    dim: missing || classic,
+    icon: tests ? 'check' : web ? 'server' : runs ? 'console' : 'file',
+    actions:
+      missing || classic
+        ? []
+        : [
+            act('build', tr('Compilar', 'Build'), 'check'),
+            ...(runs && !tests ? [act('run', tr('Ejecutar', 'Run'), 'play')] : []),
+            ...(tests ? [act('test', tr('Probar', 'Test'), 'play')] : []),
+          ],
+  }
 }
 
 function packageBlocks(idle) {
   const found = packagesOf(join(state.workspace, state.chosen))
-  const field = `package-${state.added}`
+  const button = (id, label) => ({ kind: 'button', id, label, enabled: idle })
+  const items = found.map(({ id, version }) => ({
+    id,
+    label: id,
+    detail: version,
+    icon: 'database',
+    actions: [
+      {
+        id: `remove-${id}`,
+        label: tr('Quitar', 'Remove'),
+        icon: 'trash',
+        enabled: idle,
+        confirm: tr(`¿Quitar ${id} de ${state.chosen}?`, `Remove ${id} from ${state.chosen}?`),
+      },
+    ],
+  }))
   return [
     { kind: 'heading', text: tr('Paquetes NuGet', 'NuGet packages') },
+    items.length ? { kind: 'list', id: 'packages', items } : { kind: 'text', text: tr('Ninguno todavía.', 'None yet.'), tone: 'muted' },
     {
       kind: 'input',
-      id: field,
+      id: `package-${state.added}`,
       label: tr('Agregar paquete', 'Add package'),
       placeholder: tr('Nombre, o Nombre@versión', 'Name, or Name@version'),
     },
-    {
-      kind: 'row',
-      blocks: [
-        { kind: 'button', id: 'add', label: tr('Agregar', 'Add'), enabled: idle },
-        {
-          kind: 'button',
-          id: 'outdated',
-          label: tr('Ver desactualizados', 'Show outdated'),
-          enabled: idle,
-        },
-      ],
-    },
-    {
-      kind: 'list',
-      id: 'packages',
-      items: found.map(({ id, version }) => ({
-        id,
-        label: id,
-        detail: version,
-        actions: [
-          {
-            id: `remove-${id}`,
-            label: tr('Quitar', 'Remove'),
-            icon: 'trash',
-            enabled: idle,
-            confirm: tr(`¿Quitar ${id} de ${state.chosen}?`, `Remove ${id} from ${state.chosen}?`),
-          },
-        ],
-      })),
-    },
+    { kind: 'row', layout: 'quiet', blocks: [button('add', tr('Agregar', 'Add')), ...(items.length ? [button('outdated', tr('Ver desactualizados', 'Show outdated'))] : [])] },
   ]
 }
 
@@ -182,6 +197,7 @@ function start(title, args) {
     if (!job.child) return
     job.child = null
     job.code = code
+    find()
     side()
     main()
   }
@@ -215,7 +231,7 @@ function addPackage(fields) {
   start(`${tr('Agregar', 'Add')} ${asked.id}`, ['add', state.chosen, 'package', asked.id, ...version])
 }
 
-function on({ place, id, action, value, fields = {} }) {
+function on({ place, id, action, value, item: chosenItem, fields = {} }) {
   if (place === 'main') {
     if (action === 'close') state.showing = false
     return
@@ -225,22 +241,24 @@ function on({ place, id, action, value, fields = {} }) {
     if (state.all.includes(value)) state.chosen = value
     return side()
   }
+  if (action === 'item' && id === 'projects') {
+    if (state.all.includes(chosenItem)) state.chosen = chosenItem
+    return side()
+  }
   if (action === 'submit' && id.startsWith('package-')) return running() ? undefined : addPackage(fields)
   if (action !== 'press') return
   if (id.startsWith('remove-')) {
     const name = id.slice('remove-'.length)
     return start(`${tr('Quitar', 'Remove')} ${name}`, ['remove', chosen, 'package', name])
   }
+  // `build` is about what is chosen and `build:path` about a project of the solution.
+  const [, what, path = chosen] = /^(build|run|test)(?::(.+))?$/.exec(id) ?? []
+  if (what) {
+    if (path !== chosen && !projectsOf(state.workspace, chosen).includes(path)) return
+    const label = { build: tr('Compilar', 'Build'), run: tr('Ejecutar', 'Run'), test: tr('Probar', 'Test') }[what]
+    return start(path === chosen ? label : `${label} ${about(state.workspace, path).name}`, what === 'run' ? ['run', '--project', path] : [what, path])
+  }
   switch (id) {
-    case 'refresh':
-      find()
-      return side()
-    case 'build':
-      return start(tr('Compilar', 'Build'), ['build', chosen])
-    case 'run':
-      return start(tr('Ejecutar', 'Run'), ['run', '--project', chosen])
-    case 'test':
-      return start(tr('Probar', 'Test'), ['test', chosen])
     case 'restore':
       return start(tr('Restaurar', 'Restore'), ['restore', chosen])
     case 'clean':

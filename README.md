@@ -43,7 +43,7 @@ With the .NET 10 SDK, add `--version 0.28.0`, the last one made for it.
 | `csharp-tests` | xUnit, NUnit and MSTest tests in the **Tests** panel, with their results | `dotnet test`, when you run them |
 | `csharp-lsp` | Errors as you type, hover, completion, go to definition and rename | `csharp-ls`, while a `.cs` file is open |
 | `csharp-format` | What `dotnet format` would change (layout, style and analyzers), without changing it | `dotnet format`, when you press **Lint** |
-| `csharp-projects` | A **.NET** panel to build, run, test, restore and clean a solution or project, and to add, remove and check its NuGet packages | `dotnet`, when you press a button |
+| `csharp-projects` | A **.NET** panel to build, run, test, restore and clean a solution, each of its projects or one alone, and to add, remove and check NuGet packages. Projects of .NET Framework in their old format need the panel of [pr00fview-dotnet](https://github.com/Manuhhhh/pr00fview-dotnet) | `dotnet`, when you press a button |
 
 These programs run with your permissions and are not in a sandbox. Building a project can run code
 of that project, so allow them only where you trust it.
