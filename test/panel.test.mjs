@@ -44,15 +44,20 @@ test('reads the packages of a project', () => {
 
 /** Starts the panel on `files`; `next` gives what it says and `tell` answers. */
 async function opened(t, files) {
+  // Ended before its folder is removed: Windows keeps the one where a program runs.
+  t.after(async () => {
+    child.kill()
+    await ended
+  })
   const root = folder(t, files)
   const program = fileURLToPath(new URL('../csharp-projects/panel.mjs', import.meta.url))
   const child = spawn(process.execPath, [program], { cwd: root, stdio: ['pipe', 'pipe', 'inherit'] })
-  t.after(() => child.kill())
+  const ended = new Promise((done) => child.on('exit', done))
   const lines = createInterface({ input: child.stdout })[Symbol.asyncIterator]()
   const next = async () => JSON.parse((await lines.next()).value)
   const tell = (message) => child.stdin.write(`${JSON.stringify(message)}\n`)
   tell({ protocol: 1, type: 'open', workspace: root, language: 'en' })
-  return { child, next, tell, first: await next() }
+  return { child, ended, next, tell, first: await next() }
 }
 const inRows = (view, layout) => view.blocks.find((block) => block.layout === layout).blocks
 const APP = '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup></Project>'
@@ -90,7 +95,7 @@ test('projects of .NET Framework say where they can be built, and are not tried'
 })
 
 test('the panel lists the packages of the chosen project and drops old events', async (t) => {
-  const { child, first, next, tell } = await opened(t, { 'A.slnx': '', 'src/A.csproj': PROJECT.replace('<Project>', '<Project Sdk="Microsoft.NET.Sdk">') })
+  const { child, ended, first, next, tell } = await opened(t, { 'A.slnx': '', 'src/A.csproj': PROJECT.replace('<Project>', '<Project Sdk="Microsoft.NET.Sdk">') })
   const choose = { type: 'event', place: 'side', id: 'project', action: 'choose', value: 'src/A.csproj' }
   assert.equal(first.blocks[0].value, 'A.slnx')
   assert.ok(!first.blocks.some((block) => block.id === 'packages'))
@@ -107,5 +112,5 @@ test('the panel lists the packages of the chosen project and drops old events', 
   tell({ type: 'event', place: 'side', id: 'add', action: 'press', revision: second.revision, fields })
   assert.equal((await next()).type, 'notice')
   child.stdin.end()
-  assert.equal(await new Promise((done) => child.on('exit', done)), 0)
+  assert.equal(await ended, 0)
 })
