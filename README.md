@@ -1,7 +1,10 @@
 # C# for Pr00fview
 
 Extensions that add C# and .NET to [Pr00fview](https://github.com/Manuhhhh/pr00fview): colors, icons,
-commands, tests, a language server, a linter and a panel for projects and packages.
+commands, tests, a language server and a linter.
+
+For a panel with the solution, its projects and their packages, add
+[pr00fview-dotnet](https://github.com/Manuhhhh/pr00fview-dotnet). Both can be installed together.
 
 ## Install
 
@@ -43,7 +46,6 @@ With the .NET 10 SDK, add `--version 0.28.0`, the last one made for it.
 | `csharp-tests` | xUnit, NUnit and MSTest tests in the **Tests** panel, with their results | `dotnet test`, when you run them |
 | `csharp-lsp` | Errors as you type, hover, completion, go to definition and rename | `csharp-ls`, while a `.cs` file is open |
 | `csharp-format` | What `dotnet format` would change (layout, style and analyzers), without changing it | `dotnet format`, when you press **Lint** |
-| `csharp-projects` | A **.NET** panel to build, run, test, restore and clean a solution, each of its projects or one alone, and to add, remove and check NuGet packages. Projects of .NET Framework in their old format need the panel of [pr00fview-dotnet](https://github.com/Manuhhhh/pr00fview-dotnet) | `dotnet`, when you press a button |
 
 These programs run with your permissions and are not in a sandbox. Building a project can run code
 of that project, so allow them only where you trust it.
@@ -51,13 +53,13 @@ of that project, so allow them only where you trust it.
 ## Limits
 
 - The commands of `csharp` run in the folder opened in Pr00fview, which must hold the solution or
-  project. For a project in a subfolder, use the **.NET** panel.
+  project. For a project in a subfolder, use the **.NET** panel of
+  [pr00fview-dotnet](https://github.com/Manuhhhh/pr00fview-dotnet).
 - Tests are found by reading the text: those a class inherits, or whose attribute has a name of its
   own that does not end in `Fact`, `Theory` or `TestMethod`, are not listed. Overloads share a name,
   so they get no result.
 - A test with several rows has one result: it passes when every row that ran passed.
 - Projects whose `global.json` chooses Microsoft.Testing.Platform are not supported yet.
-- What you run from the panel cannot read from the keyboard. Use **Run**, in a terminal, for that.
 - There is no debugger: Pr00fview has no way for an extension to add one.
 
 ## Development

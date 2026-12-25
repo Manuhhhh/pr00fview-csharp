@@ -28,7 +28,7 @@ test('one finding per line and message, only about the file asked for', () => {
 })
 
 test('every manifest is JSON and names its folder', () => {
-  for (const id of ['csharp-tests', 'csharp-lsp', 'csharp-format', 'csharp-projects']) {
+  for (const id of ['csharp-tests', 'csharp-lsp', 'csharp-format']) {
     const manifest = JSON.parse(readFileSync(new URL(`../${id}/pr00fview-extension.json`, import.meta.url)))
     assert.equal(manifest.id, id)
   }
