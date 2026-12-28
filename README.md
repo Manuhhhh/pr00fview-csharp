@@ -6,6 +6,10 @@ commands, tests, a language server and a linter.
 For a panel with the solution, its projects and their packages, add
 [pr00fview-dotnet](https://github.com/Manuhhhh/pr00fview-dotnet). Both can be installed together.
 
+## Documentation
+
+[The extensions](docs/extensions.md): what each folder adds, its commands and common problems.
+
 ## Install
 
 In Pr00fview, open **Extensions**, press **+**, choose **Install from GitHub…** and paste:
